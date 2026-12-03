@@ -173,14 +173,12 @@ export async function serverGetOrderById(
   orderId: string
 ): Promise<ServerOrderDetails | null> {
   try {
+    const headers = await serverHeaders();
     const res = await fetch(
       `${REST_URL}/orders?id=eq.${encodeURIComponent(orderId)}&select=*&limit=1`,
       {
         method: "GET",
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        },
+        headers,
         cache: "no-store",
       }
     );
@@ -190,6 +188,38 @@ export async function serverGetOrderById(
   } catch {
     return null;
   }
+}
+
+/**
+ * Busca todos os pedidos pertencentes exatamente ao par (E-mail + CPF) informado pela cliente.
+ */
+export async function serverLookupCustomerOrders(
+  email: string,
+  cpfDigits: string
+): Promise<ServerOrderDetails[]> {
+  const cleanEmail = email.trim().toLowerCase();
+  const cleanCpf = cpfDigits.replace(/\D/g, "");
+  if (!cleanEmail || cleanCpf.length !== 11) return [];
+
+  const headers = await serverHeaders();
+  const res = await fetch(`${REST_URL}/orders?select=*&order=date.desc&limit=100`, {
+    method: "GET",
+    headers,
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    throw new Error("Não foi possível consultar os pedidos no momento.");
+  }
+
+  const rows = (await res.json()) as DbOrderServerRow[];
+  return rows
+    .map(mapRow)
+    .filter((order) => {
+      const orderEmail = (order.customer?.email || "").trim().toLowerCase();
+      const orderCpf = (order.customer?.cpf || "").replace(/\D/g, "");
+      return orderEmail === cleanEmail && orderCpf === cleanCpf;
+    });
 }
 
 async function deductItemsStock(items: AdminOrder["items"]): Promise<void> {

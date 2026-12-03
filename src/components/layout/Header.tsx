@@ -10,6 +10,7 @@ import { whatsappLink } from "@/config/site";
 export const navLinks = [
   { href: "/", label: "Início" },
   { href: "/catalogo", label: "Bolsas" },
+  { href: "/meus-pedidos", label: "Meus Pedidos" },
   { href: "/sobre", label: "Sobre" },
   { href: "/sobre#contato", label: "Contato" },
 ];

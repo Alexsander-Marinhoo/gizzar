@@ -17,6 +17,7 @@ export default function Footer() {
           <h3 className="eyebrow text-gold-light!">Loja</h3>
           <ul className="mt-5 space-y-3 text-sm">
             <li><Link className="transition hover:text-ivory" href="/catalogo">Todas as bolsas</Link></li>
+            <li><Link className="transition hover:text-ivory" href="/meus-pedidos">Meus pedidos & Rastreio</Link></li>
             <li><Link className="transition hover:text-ivory" href="/carrinho">Carrinho</Link></li>
             <li><Link className="transition hover:text-ivory" href="/sobre">Sobre a GIZZAR</Link></li>
             <li><Link className="transition hover:text-ivory" href="/politica-de-privacidade">Privacidade & Termos</Link></li>

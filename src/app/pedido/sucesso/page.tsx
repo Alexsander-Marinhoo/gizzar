@@ -214,7 +214,7 @@ function SuccessContent() {
         </div>
       </div>
 
-      <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+      <div className="mt-8 flex flex-col sm:flex-row flex-wrap gap-3 justify-center">
         <a
           href={whatsappLink(whatsappMessage)}
           target="_blank"
@@ -223,8 +223,11 @@ function SuccessContent() {
         >
           <WhatsAppIcon size={18} /> Enviar confirmação no WhatsApp
         </a>
+        <Link href="/meus-pedidos" className="btn-primary">
+          Acompanhar em Meus Pedidos <ArrowRightIcon size={16} />
+        </Link>
         <Link href="/catalogo" className="btn-outline">
-          Continuar Comprando <ArrowRightIcon size={16} />
+          Continuar Comprando
         </Link>
       </div>
     </div>
