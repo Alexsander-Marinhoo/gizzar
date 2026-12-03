@@ -62,18 +62,18 @@ export default function PrivacyPolicyPage() {
           </ul>
         </section>
 
-        {/* PAGAMENTOS E GATEWAY INFINITEPAY */}
+        {/* PAGAMENTOS E GATEWAY MERCADO PAGO */}
         <section className="rounded-2xl border border-stone/70 bg-sand/40 p-6 sm:p-8">
           <div className="flex items-center gap-3 mb-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-ivory text-gold-dark shadow-xs">
               <LockIcon size={20} />
             </div>
             <h2 className="font-display text-2xl font-semibold text-ink">
-              3. Segurança nos Pagamentos (InfinitePay)
+              3. Segurança nos Pagamentos (Mercado Pago)
             </h2>
           </div>
           <p className="text-sm sm:text-base leading-relaxed text-taupe">
-            Todos os pagamentos realizados em nossa loja (via <strong>Pix</strong> ou <strong>Cartão de Crédito parcelado</strong>) são processados diretamente pelo gateway certificado <strong>InfinitePay</strong> (CloudWalk Instituição de Pagamento).
+            Todos os pagamentos realizados em nossa loja (via <strong>Pix</strong> ou <strong>Cartão de Crédito parcelado</strong>) são processados diretamente pelo gateway certificado <strong>Mercado Pago</strong> (Mercado Pago Instituição de Pagamento Ltda.).
           </p>
           <p className="mt-3 text-sm sm:text-base leading-relaxed text-taupe">
             <strong>Importante:</strong> Os dados confidenciais do seu cartão de crédito trafegam com criptografia de ponta a ponta e <em>nunca são armazenados</em> nos servidores da {siteConfig.name}.
@@ -90,7 +90,7 @@ export default function PrivacyPolicyPage() {
           </p>
           <ul className="list-disc pl-5 space-y-2 text-taupe">
             <li>Empresa Brasileira de Correios e Telégrafos (Correios) para transporte e entrega.</li>
-            <li>Instituição de Pagamento InfinitePay para liquidação financeira e prevenção a fraudes.</li>
+            <li>Instituição de Pagamento Mercado Pago para liquidação financeira e prevenção a fraudes.</li>
             <li>Autoridades judiciais ou governamentais, exclusivamente mediante estrita obrigação legal.</li>
           </ul>
         </section>

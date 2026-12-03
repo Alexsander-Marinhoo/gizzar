@@ -56,7 +56,7 @@ export default function Footer() {
             <PaymentBadgesGroup />
           </div>
 
-          <p className="mt-4 text-xs leading-relaxed text-ivory/50">Pagamento processado com segurança pela InfinitePay. Envio pelos Correios para todo o Brasil.</p>
+          <p className="mt-4 text-xs leading-relaxed text-ivory/50">Pagamento processado com segurança pelo Mercado Pago. Envio pelos Correios para todo o Brasil.</p>
         </div>
       </div>
       <div className="border-t border-ivory/10">

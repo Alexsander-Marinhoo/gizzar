@@ -24,7 +24,7 @@ export const siteConfig = {
   },
 
   payment: {
-    /** Parcelas máximas exibidas na vitrine (configure igual à sua conta InfinitePay). */
+    /** Parcelas máximas exibidas na vitrine e permitidas no Mercado Pago. */
     maxInstallments: 6,
     /** Valor mínimo de cada parcela (R$). */
     minInstallmentValue: 50,
