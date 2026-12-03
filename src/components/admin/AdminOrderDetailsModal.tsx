@@ -115,6 +115,7 @@ CPF: ${order.customer.cpf}`;
               onChange={(e) => handleStatusChange(e.target.value as AdminOrder["status"])}
               className="w-full rounded-full border border-stone bg-white px-4 py-2.5 text-xs font-semibold text-ink focus:border-gold outline-none cursor-pointer"
             >
+              <option value="pending">Aguardando pagamento</option>
               <option value="paid">Pago — Aguardando envio</option>
               <option value="shipped">Enviado / Em trânsito</option>
               <option value="delivered">Entregue ao cliente</option>

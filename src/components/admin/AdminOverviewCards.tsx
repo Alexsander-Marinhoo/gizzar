@@ -27,10 +27,16 @@ export default function AdminOverviewCards({
 
   const getStatusBadge = (status: AdminOrder["status"]) => {
     switch (status) {
+      case "pending":
+        return (
+          <span className="rounded-full bg-gold/15 border border-gold/30 px-2.5 py-0.5 text-xs font-semibold text-gold-dark">
+            Aguardando pagamento
+          </span>
+        );
       case "paid":
         return (
-          <span className="rounded-full bg-gold/15 px-2.5 py-0.5 text-xs font-semibold text-gold-dark">
-            Aguardando envio
+          <span className="rounded-full bg-success/15 border border-success/30 px-2.5 py-0.5 text-xs font-semibold text-success">
+            Pago
           </span>
         );
       case "shipped":
@@ -53,8 +59,8 @@ export default function AdminOverviewCards({
         );
       default:
         return (
-          <span className="rounded-full bg-sand text-taupe px-2.5 py-0.5 text-xs font-semibold">
-            Pendente
+          <span className="rounded-full bg-gold/15 px-2.5 py-0.5 text-xs font-semibold text-gold-dark">
+            Aguardando pagamento
           </span>
         );
     }

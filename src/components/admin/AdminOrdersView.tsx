@@ -40,10 +40,16 @@ export default function AdminOrdersView({
 
   const getStatusBadge = (status: AdminOrder["status"]) => {
     switch (status) {
+      case "pending":
+        return (
+          <span className="rounded-full bg-gold/15 text-gold-dark border border-gold/30 px-3 py-0.5 text-xs font-semibold">
+            Aguardando pagamento
+          </span>
+        );
       case "paid":
         return (
-          <span className="rounded-full bg-gold/15 text-gold-dark px-3 py-0.5 text-xs font-semibold">
-            Aguardando envio
+          <span className="rounded-full bg-success/15 text-success border border-success/30 px-3 py-0.5 text-xs font-semibold">
+            Pago
           </span>
         );
       case "shipped":
@@ -66,8 +72,8 @@ export default function AdminOrdersView({
         );
       default:
         return (
-          <span className="rounded-full bg-sand text-taupe px-3 py-0.5 text-xs font-semibold">
-            Pendente
+          <span className="rounded-full bg-gold/15 text-gold-dark px-3 py-0.5 text-xs font-semibold">
+            Aguardando pagamento
           </span>
         );
     }
@@ -89,6 +95,7 @@ CEP: ${order.shippingAddress.cep}`;
 
   const counts = {
     all: orders.length,
+    pending: orders.filter((o) => o.status === "pending").length,
     paid: orders.filter((o) => o.status === "paid").length,
     shipped: orders.filter((o) => o.status === "shipped").length,
     delivered: orders.filter((o) => o.status === "delivered").length,
@@ -133,7 +140,8 @@ CEP: ${order.shippingAddress.cep}`;
         <div className="flex items-center gap-2 overflow-x-auto pb-1 max-w-full">
           {[
             { id: "all", label: "Todos", count: counts.all },
-            { id: "paid", label: "Aguardando envio", count: counts.paid },
+            { id: "pending", label: "Aguardando pagamento", count: counts.pending },
+            { id: "paid", label: "Pago", count: counts.paid },
             { id: "shipped", label: "Em trânsito", count: counts.shipped },
             { id: "delivered", label: "Entregues", count: counts.delivered },
           ].map((tab) => {
@@ -322,7 +330,7 @@ CEP: ${order.shippingAddress.cep}`;
                 <div className="mt-5 pt-3.5 border-t border-stone/30 flex flex-wrap items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-2.5">
                     <span className="text-xs font-semibold text-taupe">
-                      Status do envio:
+                      Status do pedido:
                     </span>
                     <select
                       value={order.status}
@@ -332,6 +340,7 @@ CEP: ${order.shippingAddress.cep}`;
                       }}
                       className="rounded-full border border-stone bg-white px-3.5 py-1.5 text-xs font-semibold text-ink cursor-pointer focus:border-gold outline-none"
                     >
+                      <option value="pending">Aguardando pagamento</option>
                       <option value="paid">Pago — Aguardando envio</option>
                       <option value="shipped">Em trânsito / Enviado</option>
                       <option value="delivered">Entregue</option>

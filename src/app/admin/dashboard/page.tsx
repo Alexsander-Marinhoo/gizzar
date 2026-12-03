@@ -86,10 +86,15 @@ export default function AdminDashboardPage() {
     };
   }, [router]);
 
-  // Totais e métricas
-  const totalRevenue = orders
-    .filter((o) => o.status !== "cancelled")
-    .reduce((acc, o) => acc + o.total, 0);
+  // Totais e métricas (contabiliza apenas pedidos efetivamente pagos)
+  const confirmedOrders = orders.filter(
+    (o) =>
+      o.status === "paid" ||
+      o.status === "shipped" ||
+      o.status === "delivered"
+  );
+
+  const totalRevenue = confirmedOrders.reduce((acc, o) => acc + o.total, 0);
 
   const pendingOrdersCount = orders.filter((o) => o.status === "paid").length;
 
@@ -138,7 +143,7 @@ export default function AdminDashboardPage() {
           {/* Linha dos 5 Cards de Estatísticas / Métricas em Quadrados */}
           <AdminStatsGrid
             totalRevenue={totalRevenue}
-            totalOrdersCount={orders.length}
+            totalOrdersCount={confirmedOrders.length}
             pendingOrdersCount={pendingOrdersCount}
             productsCount={products.length}
             bannerActive={banner.active}
