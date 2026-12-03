@@ -517,16 +517,16 @@ export async function quoteShipping(cep: string, items: ShippingItem[]): Promise
   const cleanDestCep = onlyDigits(cep);
   const address = await lookupCep(cleanDestCep);
 
-  // Resolve produtos que eventualmente tenham sido criados no Supabase / Admin
+  // Resolve produtos priorizando o banco de dados Supabase
   const resolvedMap = new Map<string, Product>();
   await Promise.all(
     items.map(async (item) => {
-      const localProd = getProductById(item.productId);
-      if (localProd) {
-        resolvedMap.set(item.productId, localProd);
+      const remoteProd = await fetchSupabaseProductById(item.productId);
+      if (remoteProd) {
+        resolvedMap.set(item.productId, remoteProd);
       } else {
-        const remoteProd = await fetchSupabaseProductById(item.productId);
-        if (remoteProd) resolvedMap.set(item.productId, remoteProd);
+        const localProd = getProductById(item.productId);
+        if (localProd) resolvedMap.set(item.productId, localProd);
       }
     })
   );
@@ -544,12 +544,23 @@ export async function quoteShipping(cep: string, items: ShippingItem[]): Promise
     liveOptions ??
     calculateFromCorreiosMatrix(originCep, cleanDestCep, address.state, metrics);
 
-  // Regra de Frete Grátis no PAC acima do valor configurado
-  const threshold = siteConfig.shipping.freeShippingThreshold;
-  if (threshold > 0 && metrics.subtotal >= threshold) {
-    const pacIdx = options.findIndex((o) => o.id === "pac");
-    if (pacIdx >= 0) {
-      options[pacIdx] = { ...options[pacIdx], price: 0, free: true };
+  // Produtos com peso 0 (ex.: item de teste) têm frete 100% grátis em todas as modalidades
+  const isZeroWeightOrder =
+    metrics.detailedItems.length > 0 &&
+    metrics.detailedItems.every((i) => i.weightKg === 0);
+
+  if (isZeroWeightOrder) {
+    for (let i = 0; i < options.length; i++) {
+      options[i] = { ...options[i], price: 0, free: true };
+    }
+  } else {
+    // Regra de Frete Grátis no PAC acima do valor configurado
+    const threshold = siteConfig.shipping.freeShippingThreshold;
+    if (threshold > 0 && metrics.subtotal >= threshold) {
+      const pacIdx = options.findIndex((o) => o.id === "pac");
+      if (pacIdx >= 0) {
+        options[pacIdx] = { ...options[pacIdx], price: 0, free: true };
+      }
     }
   }
 

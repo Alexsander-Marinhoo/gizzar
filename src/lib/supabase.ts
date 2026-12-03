@@ -301,7 +301,10 @@ export function mapDbRowToProduct(row: DbProductRow): AdminProduct {
       Array.isArray(row.images) && row.images.length > 0
         ? row.images
         : ["/brand/hero.jpg"],
-    weightKg: Number(row.weight_kg) || 0.6,
+    weightKg:
+      row.weight_kg !== null && row.weight_kg !== undefined
+        ? Number(row.weight_kg)
+        : 0.6,
     dimensionsCm: row.dimensions_cm || { length: 28, width: 20, height: 10 },
     stock: Number(row.stock ?? 0),
     featured: Boolean(row.featured),

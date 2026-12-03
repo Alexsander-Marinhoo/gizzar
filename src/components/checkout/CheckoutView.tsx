@@ -6,9 +6,7 @@ import { useEffect, useState } from "react";
 import { fetchShippingQuote } from "@/components/shipping/ShippingCalculator";
 import {
   ArrowLeftIcon,
-  CardIcon,
   LockIcon,
-  PixIcon,
   ShieldIcon,
 } from "@/components/ui/Icons";
 import { useCart } from "@/lib/cart";
@@ -21,7 +19,6 @@ import {
   onlyDigits,
 } from "@/lib/format";
 import type { ShippingOption, ShippingQuote } from "@/lib/shipping";
-import { siteConfig } from "@/config/site";
 
 type Form = {
   name: string;
@@ -423,36 +420,12 @@ export default function CheckoutView() {
           )}
         </fieldset>
 
-        {/* 3. Pagamento */}
-        <fieldset>
-          <legend className="flex items-center gap-3 font-display text-2xl">
-            <Step n={3} /> Pagamento
-          </legend>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl border border-stone bg-white p-5">
-              <PixIcon size={24} className="text-[#32BCAD]" />
-              <p className="mt-3 font-semibold">Pix</p>
-              <p className="mt-1 text-xs text-taupe">
-                Aprovação imediata. QR Code e copia-e-cola no Mercado Pago.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-stone bg-white p-5">
-              <CardIcon size={24} className="text-gold-dark" />
-              <p className="mt-3 font-semibold">Cartão de crédito</p>
-              <p className="mt-1 text-xs text-taupe">
-                Em até {siteConfig.payment.maxInstallments}x
-                {siteConfig.payment.interestFree ? " sem juros" : ""}. Todas as
-                bandeiras.
-              </p>
-            </div>
-          </div>
-          <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-taupe">
-            <ShieldIcon size={16} className="mt-0.5 shrink-0 text-success" />
-            Ao continuar, você será levada ao ambiente seguro do Mercado Pago
-            para escolher Pix ou cartão e concluir o pagamento. Não armazenamos
-            dados do seu cartão.
-          </p>
-        </fieldset>
+        <p className="flex items-start gap-2 text-xs leading-relaxed text-taupe">
+          <ShieldIcon size={16} className="mt-0.5 shrink-0 text-success" />
+          Ao continuar, você será levada ao ambiente seguro do Mercado Pago para
+          escolher Pix ou cartão e concluir o pagamento. Não armazenamos dados
+          do seu cartão.
+        </p>
 
         {error && (
           <p className="rounded-xl bg-danger/10 px-4 py-3 text-sm text-danger">

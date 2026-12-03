@@ -301,7 +301,7 @@ export default function AdminProductModal({
       details: details.filter((d) => d.trim().length > 0),
       images,
       colors: cleanedColors.length > 0 ? cleanedColors : [{ name: "Padrão", hex: "#161412" }],
-      weightKg: product?.weightKg || 0.6,
+      weightKg: product?.weightKg ?? 0.6,
       dimensionsCm: product?.dimensionsCm || {
         length: 28,
         width: 20,
