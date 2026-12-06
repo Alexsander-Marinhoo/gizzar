@@ -53,7 +53,9 @@ export function ensureUuid(value?: string): string {
 function getStoredAccessToken(): string | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(SESSION_STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(SESSION_STORAGE_KEY) ||
+      window.sessionStorage.getItem(SESSION_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as AdminSession;
     return parsed?.token || null;
@@ -104,7 +106,8 @@ export interface SupabaseAuthResponse {
  */
 export async function signInWithSupabaseAuth(
   email: string,
-  password: string
+  password: string,
+  rememberMe = true
 ): Promise<AdminSession> {
   const res = await fetch(`${AUTH_URL}/token?grant_type=password`, {
     method: "POST",
@@ -150,7 +153,12 @@ export async function signInWithSupabaseAuth(
   };
 
   if (typeof window !== "undefined") {
-    window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+    const targetStorage = rememberMe
+      ? window.localStorage
+      : window.sessionStorage;
+    window.localStorage.removeItem(SESSION_STORAGE_KEY);
+    window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    targetStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
   }
 
   return session;
@@ -177,7 +185,7 @@ export async function refreshSupabaseAuthSession(
 
     const session: AdminSession = {
       userId: authData.user.id,
-      email: authData.user.email || "admin@gizzar.com.br",
+      email: authData.user.email || "",
       name: authData.user.user_metadata?.name || "Administrador GIZZAR",
       role:
         authData.user.user_metadata?.role ||
@@ -192,7 +200,13 @@ export async function refreshSupabaseAuthSession(
     };
 
     if (typeof window !== "undefined") {
-      window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+      const useSessionOnly =
+        !window.localStorage.getItem(SESSION_STORAGE_KEY) &&
+        Boolean(window.sessionStorage.getItem(SESSION_STORAGE_KEY));
+      const targetStorage = useSessionOnly
+        ? window.sessionStorage
+        : window.localStorage;
+      targetStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
     }
     return session;
   } catch {

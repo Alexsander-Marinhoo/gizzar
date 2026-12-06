@@ -591,12 +591,15 @@ export async function syncAllWithSupabase() {
 export function getAdminSession(): AdminSession | null {
   if (!isBrowser()) return null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEYS.SESSION);
+    const raw =
+      localStorage.getItem(STORAGE_KEYS.SESSION) ||
+      sessionStorage.getItem(STORAGE_KEYS.SESSION);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as AdminSession;
     // Garante que o token é um JWT real do Supabase Auth (3 partes separadas por ponto)
     if (!parsed?.token || parsed.token.split(".").length !== 3) {
       localStorage.removeItem(STORAGE_KEYS.SESSION);
+      sessionStorage.removeItem(STORAGE_KEYS.SESSION);
       return null;
     }
     return parsed;
@@ -629,6 +632,7 @@ export function clearAdminSession(): void {
   if (isBrowser()) {
     const current = getAdminSession();
     localStorage.removeItem(STORAGE_KEYS.SESSION);
+    sessionStorage.removeItem(STORAGE_KEYS.SESSION);
     if (current?.token) {
       void signOutFromSupabaseAuth(current.token);
     }

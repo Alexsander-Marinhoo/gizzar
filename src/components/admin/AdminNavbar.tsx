@@ -112,11 +112,11 @@ export default function AdminNavbar({
           {/* Perfil */}
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-sand border border-stone text-ink font-serif font-bold text-xs">
-              {session?.name ? session.name.slice(0, 2).toUpperCase() : "AM"}
+              {session?.name ? session.name.slice(0, 2).toUpperCase() : "GZ"}
             </div>
             <div className="hidden xl:block text-left">
               <p className="text-xs font-semibold text-ink leading-tight">
-                {session?.name || "Alexsander Marinho"}
+                {session?.name || "Gisa"}
               </p>
               <p className="text-[10px] text-taupe uppercase tracking-wider">Gestão</p>
             </div>

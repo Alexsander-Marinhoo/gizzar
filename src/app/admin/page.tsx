@@ -3,11 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import {
-  clearAdminSession,
-  getAdminSession,
-  AdminSession,
-} from "@/lib/admin-store";
+import { clearAdminSession, getAdminSession } from "@/lib/admin-store";
 import {
   signInWithSupabaseAuth,
   verifySupabaseAuthSession,
@@ -16,66 +12,45 @@ import { LockIcon, MailIcon, ArrowRightIcon } from "@/components/ui/Icons";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("admin@gizzar.com.br");
-  const [password, setPassword] = useState("admin123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [existingSession, setExistingSession] = useState<AdminSession | null>(
-    null
-  );
 
   useEffect(() => {
     const localSession = getAdminSession();
     if (localSession) {
       void verifySupabaseAuthSession(localSession).then((valid) => {
         if (valid) {
-          setExistingSession(valid);
+          router.replace("/admin/dashboard");
         } else {
           clearAdminSession();
         }
       });
     }
-  }, []);
+  }, [router]);
 
-  const handleLogin = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
     setError(null);
 
-    if (!email.trim() || !password.trim()) {
-      setError("Por favor, preencha o e-mail e a senha de administrador.");
+    if (!email.trim() || !password) {
+      setError("Por favor, preencha o e-mail e a senha de acesso.");
       return;
     }
 
     setLoading(true);
 
     try {
-      await signInWithSupabaseAuth(email.trim(), password.trim());
+      await signInWithSupabaseAuth(email.trim(), password, rememberMe);
       router.push("/admin/dashboard");
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : "Credenciais inválidas no Supabase Auth."
-      );
-      setLoading(false);
-    }
-  };
-
-  const handleQuickDemo = async () => {
-    setEmail("admin@gizzar.com.br");
-    setPassword("admin123");
-    setError(null);
-    setLoading(true);
-    try {
-      await signInWithSupabaseAuth("admin@gizzar.com.br", "admin123");
-      router.push("/admin/dashboard");
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Erro ao autenticar com o Supabase Auth."
+          : "E-mail ou senha incorretos."
       );
       setLoading(false);
     }
@@ -101,41 +76,11 @@ export default function AdminLoginPage() {
         </Link>
       </header>
 
-      {/* Centro: Card de Acesso */}
+      {/* Centro: Card Exclusivo de Login */}
       <main className="w-full max-w-md mx-auto my-auto py-10">
-        {existingSession && (
-          <div className="mb-6 rounded-2xl border border-stone/80 bg-sand/60 p-4 text-center backdrop-blur-sm animate-fade-in">
-            <p className="text-xs text-taupe">
-              Sessão autenticada via Supabase Auth como{" "}
-              <strong className="text-ink">{existingSession.email}</strong>
-            </p>
-            <div className="mt-2.5 flex items-center justify-center gap-4">
-              <Link
-                href="/admin/dashboard"
-                className="btn-primary text-xs py-2 px-5"
-              >
-                Continuar para o Painel
-              </Link>
-              <button
-                type="button"
-                onClick={() => {
-                  clearAdminSession();
-                  setExistingSession(null);
-                  setEmail("");
-                  setPassword("");
-                }}
-                className="text-xs text-taupe underline hover:text-ink transition cursor-pointer"
-              >
-                Encerrar sessão
-              </button>
-            </div>
-          </div>
-        )}
-
         <div className="card p-8 sm:p-10 shadow-[0_8px_30px_rgba(22,20,18,0.04)]">
-          {/* Cabeçalho */}
           <div className="text-center">
-            <p className="eyebrow">Supabase Auth &bull; Acesso Seguro</p>
+            <p className="eyebrow">Acesso Restrito</p>
             <h1 className="heading-display mt-2 text-3xl sm:text-4xl text-ink font-medium">
               Painel de Controle
             </h1>
@@ -163,9 +108,10 @@ export default function AdminLoginPage() {
                 <input
                   id="admin-email"
                   type="email"
+                  autoComplete="username"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@gizzar.com.br"
+                  placeholder="Digite seu e-mail"
                   className="input pl-11 text-sm"
                   required
                 />
@@ -192,6 +138,7 @@ export default function AdminLoginPage() {
                 <input
                   id="admin-password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
@@ -201,7 +148,7 @@ export default function AdminLoginPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-1">
+            <div className="flex items-center pt-1">
               <label className="flex items-center gap-2 cursor-pointer select-none">
                 <input
                   type="checkbox"
@@ -211,9 +158,6 @@ export default function AdminLoginPage() {
                 />
                 <span className="text-xs text-taupe">Manter conectado</span>
               </label>
-              <span className="text-[11px] text-taupe/70 font-mono">
-                admin123
-              </span>
             </div>
 
             <button
@@ -222,21 +166,9 @@ export default function AdminLoginPage() {
               disabled={loading}
               className="btn-primary w-full mt-3 py-3.5 text-sm font-semibold rounded-full cursor-pointer shadow-xs"
             >
-              {loading ? "Autenticando no Supabase..." : "Entrar no painel"}
+              {loading ? "Entrando..." : "Entrar no painel"}
             </button>
           </form>
-
-          {/* Acesso Rápido Autenticado */}
-          <div className="mt-6 pt-5 border-t border-stone/50 text-center">
-            <button
-              type="button"
-              disabled={loading}
-              onClick={handleQuickDemo}
-              className="btn-outline w-full py-2.5 px-4 text-xs font-semibold rounded-full cursor-pointer"
-            >
-              Entrar com 1 clique (Supabase Auth)
-            </button>
-          </div>
         </div>
       </main>
 
