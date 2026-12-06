@@ -23,14 +23,12 @@ async function getServerAuthToken(): Promise<string> {
     return cachedServerJwt.token;
   }
 
-  const email =
-    process.env.SUPABASE_SERVICE_EMAIL?.trim() ||
-    "checkout-service@gizzar.internal";
+  const email = process.env.SUPABASE_SERVICE_EMAIL?.trim();
   const password = process.env.SUPABASE_SERVICE_PASSWORD?.trim();
 
-  if (!password) {
+  if (!email || !password) {
     throw new Error(
-      "SUPABASE_SERVICE_PASSWORD não configurada nas variáveis de ambiente do servidor."
+      "SUPABASE_SERVICE_EMAIL / SUPABASE_SERVICE_PASSWORD não configuradas nas variáveis de ambiente do servidor."
     );
   }
 

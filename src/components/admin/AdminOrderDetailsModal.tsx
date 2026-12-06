@@ -12,6 +12,7 @@ import {
   CopyIcon,
   UserIcon,
 } from "./AdminIcons";
+import AdminStatusChangeModal from "./AdminStatusChangeModal";
 
 interface AdminOrderDetailsModalProps {
   order: AdminOrder;
@@ -28,6 +29,9 @@ export default function AdminOrderDetailsModal({
   const [tracking, setTracking] = useState(order.trackingCode || "");
   const [copied, setCopied] = useState(false);
   const [savingTracking, setSavingTracking] = useState(false);
+  const [pendingTargetStatus, setPendingTargetStatus] = useState<
+    AdminOrder["status"] | null
+  >(null);
 
   const formattedAddress = `${order.shippingAddress.recipientName}
 ${order.shippingAddress.street}, ${order.shippingAddress.number}${
@@ -46,8 +50,20 @@ CPF: ${order.customer.cpf}`;
   };
 
   const handleStatusChange = (newStatus: AdminOrder["status"]) => {
-    setStatus(newStatus);
-    updateOrderStatus(order.id, newStatus);
+    if (newStatus === status) return;
+    setPendingTargetStatus(newStatus);
+  };
+
+  const handleConfirmStatusChange = (
+    confirmedStatus: AdminOrder["status"],
+    newTracking?: string
+  ) => {
+    setStatus(confirmedStatus);
+    if (newTracking !== undefined) {
+      setTracking(newTracking);
+    }
+    updateOrderStatus(order.id, confirmedStatus, newTracking);
+    setPendingTargetStatus(null);
     onOrderUpdated();
   };
 
@@ -329,6 +345,15 @@ CPF: ${order.customer.cpf}`;
           </button>
         </div>
       </div>
+
+      {pendingTargetStatus && (
+        <AdminStatusChangeModal
+          order={{ ...order, status, trackingCode: tracking }}
+          targetStatus={pendingTargetStatus}
+          onCancel={() => setPendingTargetStatus(null)}
+          onConfirm={handleConfirmStatusChange}
+        />
+      )}
     </div>
   );
 }

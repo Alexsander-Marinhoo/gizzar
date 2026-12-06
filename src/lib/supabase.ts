@@ -14,13 +14,9 @@ import type {
   OrderStatus,
 } from "@/lib/admin-store";
 
-export const SUPABASE_URL =
-  process.env.NEXT_PUBLIC_SUPABASE_URL ||
-  "https://ffqbjycwxlsiwetszepk.supabase.co";
+export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 
-export const SUPABASE_ANON_KEY =
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmcWJqeWN3eGxzaXdldHN6ZXBrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzNTcyNDAsImV4cCI6MjExMDkzMzI0MH0.XOaU-k_akj69AKlZFqDLq2-xFCF0V2N9NrxWydcpfIQ";
+export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 
 const REST_URL = `${SUPABASE_URL}/rest/v1`;
 const AUTH_URL = `${SUPABASE_URL}/auth/v1`;
@@ -630,7 +626,7 @@ export async function upsertSupabaseOrder(order: AdminOrder): Promise<AdminOrder
 
 export async function patchSupabaseOrder(
   orderId: string,
-  patch: Partial<{ status: OrderStatus; tracking_code: string }>
+  patch: Partial<{ status: OrderStatus; tracking_code: string | null }>
 ): Promise<boolean> {
   try {
     const res = await fetch(

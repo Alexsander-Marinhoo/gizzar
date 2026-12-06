@@ -531,12 +531,25 @@ export function createAdminOrder(order: AdminOrder): AdminOrder[] {
   return updated;
 }
 
-export function updateOrderStatus(orderId: string, status: OrderStatus): AdminOrder[] {
+export function updateOrderStatus(
+  orderId: string,
+  status: OrderStatus,
+  trackingCode?: string
+): AdminOrder[] {
   if (!isBrowser()) return DEFAULT_ORDERS;
   const current = getStoredOrders();
+  const hasTrackingArg = trackingCode !== undefined;
+  const cleanedTracking = hasTrackingArg ? trackingCode.trim().toUpperCase() : undefined;
+
   const updated = current.map((order) => {
     if (order.id === orderId) {
-      return { ...order, status };
+      return {
+        ...order,
+        status,
+        ...(hasTrackingArg
+          ? { trackingCode: cleanedTracking || undefined }
+          : {}),
+      };
     }
     return order;
   });
@@ -546,7 +559,10 @@ export function updateOrderStatus(orderId: string, status: OrderStatus): AdminOr
     // ignore
   }
   window.dispatchEvent(new Event("gizzar_orders_updated"));
-  void patchSupabaseOrder(orderId, { status });
+  void patchSupabaseOrder(orderId, {
+    status,
+    ...(hasTrackingArg ? { tracking_code: cleanedTracking || null } : {}),
+  });
   return updated;
 }
 

@@ -7,6 +7,7 @@ import { formatPrice } from "@/lib/format";
 import { SearchIcon, MapPinIcon, TruckIcon, EyeIcon, CopyIcon } from "./AdminIcons";
 import { WhatsAppIcon, CheckIcon } from "@/components/ui/Icons";
 import AdminOrderDetailsModal from "./AdminOrderDetailsModal";
+import AdminStatusChangeModal from "./AdminStatusChangeModal";
 
 interface AdminOrdersViewProps {
   orders: AdminOrder[];
@@ -21,6 +22,10 @@ export default function AdminOrdersView({
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedOrder, setSelectedOrder] = useState<AdminOrder | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [pendingStatusChange, setPendingStatusChange] = useState<{
+    order: AdminOrder;
+    targetStatus: AdminOrder["status"];
+  } | null>(null);
 
   const filteredOrders = orders.filter((order) => {
     const matchesSearch =
@@ -275,14 +280,37 @@ CEP: ${order.shippingAddress.cep}`;
                     <p className="text-taupe">
                       CEP: <strong className="text-ink font-mono font-bold text-xs">{order.shippingAddress.cep}</strong>
                     </p>
-                    <div className="pt-1.5 text-xs text-taupe flex items-center gap-1.5">
+                    <div className="pt-1.5 text-xs text-taupe flex flex-wrap items-center gap-1.5">
                       <TruckIcon size={13} className="text-taupe" />
                       <span>{order.shippingMethod}</span>
-                      {order.trackingCode && (
-                        <span className="font-mono font-bold text-ink ml-1 bg-white px-2 py-0.5 rounded border border-stone/60">
+                      {order.trackingCode ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPendingStatusChange({
+                              order,
+                              targetStatus: order.status,
+                            })
+                          }
+                          title="Clique para editar o código de rastreamento"
+                          className="font-mono font-bold text-ink ml-1 bg-white hover:border-gold px-2 py-0.5 rounded border border-stone/60 cursor-pointer transition"
+                        >
                           {order.trackingCode}
-                        </span>
-                      )}
+                        </button>
+                      ) : order.status === "paid" || order.status === "shipped" ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPendingStatusChange({
+                              order,
+                              targetStatus: "shipped",
+                            })
+                          }
+                          className="ml-1 text-[11px] font-semibold text-gold-dark underline hover:text-ink cursor-pointer"
+                        >
+                          + Informar rastreio
+                        </button>
+                      ) : null}
                     </div>
                   </div>
 
@@ -335,8 +363,12 @@ CEP: ${order.shippingAddress.cep}`;
                     <select
                       value={order.status}
                       onChange={(e) => {
-                        updateOrderStatus(order.id, e.target.value as AdminOrder["status"]);
-                        onOrdersUpdated();
+                        const nextStatus = e.target.value as AdminOrder["status"];
+                        if (nextStatus === order.status) return;
+                        setPendingStatusChange({
+                          order,
+                          targetStatus: nextStatus,
+                        });
                       }}
                       className="rounded-full border border-stone bg-white px-3.5 py-1.5 text-xs font-semibold text-ink cursor-pointer focus:border-gold outline-none"
                     >
@@ -381,6 +413,24 @@ CEP: ${order.shippingAddress.cep}`;
             onOrdersUpdated();
             const current = orders.find((o) => o.id === selectedOrder.id);
             if (current) setSelectedOrder(current);
+          }}
+        />
+      )}
+
+      {/* Modal de Confirmação de Alteração de Status + Rastreamento */}
+      {pendingStatusChange && (
+        <AdminStatusChangeModal
+          order={pendingStatusChange.order}
+          targetStatus={pendingStatusChange.targetStatus}
+          onCancel={() => setPendingStatusChange(null)}
+          onConfirm={(newStatus, trackingCode) => {
+            updateOrderStatus(
+              pendingStatusChange.order.id,
+              newStatus,
+              trackingCode
+            );
+            setPendingStatusChange(null);
+            onOrdersUpdated();
           }}
         />
       )}
