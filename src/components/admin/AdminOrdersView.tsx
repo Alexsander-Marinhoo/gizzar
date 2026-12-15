@@ -20,7 +20,10 @@ export default function AdminOrdersView({
 }: AdminOrdersViewProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [selectedOrder, setSelectedOrder] = useState<AdminOrder | null>(null);
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  const selectedOrder = selectedOrderId
+    ? orders.find((o) => o.id === selectedOrderId) ?? null
+    : null;
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [pendingStatusChange, setPendingStatusChange] = useState<{
     order: AdminOrder;
@@ -212,7 +215,7 @@ CEP: ${order.shippingAddress.cep}`;
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => setSelectedOrder(order)}
+                      onClick={() => setSelectedOrderId(order.id)}
                       className="btn-outline rounded-full py-1.5 px-4 text-xs font-semibold cursor-pointer"
                     >
                       <EyeIcon size={14} />
@@ -391,7 +394,7 @@ CEP: ${order.shippingAddress.cep}`;
                     </button>
                     <button
                       type="button"
-                      onClick={() => setSelectedOrder(order)}
+                      onClick={() => setSelectedOrderId(order.id)}
                       className="btn-primary rounded-full py-2 px-5 text-xs font-semibold cursor-pointer"
                     >
                       Detalhes do pedido
@@ -408,12 +411,8 @@ CEP: ${order.shippingAddress.cep}`;
       {selectedOrder && (
         <AdminOrderDetailsModal
           order={selectedOrder}
-          onClose={() => setSelectedOrder(null)}
-          onOrderUpdated={() => {
-            onOrdersUpdated();
-            const current = orders.find((o) => o.id === selectedOrder.id);
-            if (current) setSelectedOrder(current);
-          }}
+          onClose={() => setSelectedOrderId(null)}
+          onOrderUpdated={onOrdersUpdated}
         />
       )}
 

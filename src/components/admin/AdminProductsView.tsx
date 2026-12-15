@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AdminProduct, deleteProduct } from "@/lib/admin-store";
+import { categories } from "@/data/products";
 import PriceTag from "@/components/product/PriceTag";
 import { SearchIcon, EditIcon, TrashIcon, ExternalLinkIcon } from "./AdminIcons";
 import { PlusIcon } from "@/components/ui/Icons";
@@ -107,9 +108,11 @@ export default function AdminProductsView({
             className="rounded-full border border-stone bg-white px-4 py-2.5 text-xs font-semibold text-ink cursor-pointer focus:border-gold outline-none"
           >
             <option value="all">Todas as peças</option>
-            <option value="bolsas">Bolsas</option>
-            <option value="acessorios">Acessórios</option>
-            <option value="clutches">Clutches</option>
+            {categories.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.name}
+              </option>
+            ))}
           </select>
         </div>
       </div>

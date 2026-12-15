@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -8,7 +8,8 @@ import {
   saveBannerConfig,
   DEFAULT_BANNER_CONFIG,
 } from "@/lib/admin-store";
-import { CheckIcon, SparkleIcon } from "@/components/ui/Icons";
+import { DEFAULT_BANNER_UUID, uploadImageToSupabaseStorage } from "@/lib/supabase";
+import { CheckIcon, PlusIcon, SparkleIcon } from "@/components/ui/Icons";
 import { ExternalLinkIcon, EyeIcon } from "./AdminIcons";
 
 interface AdminBannerEditorProps {
@@ -39,6 +40,43 @@ const BANNER_PRESETS = [
   },
 ];
 
+function processBannerImageFile(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = (e) => {
+      const img = new window.Image();
+      img.onerror = () => resolve(e.target?.result as string);
+      img.onload = () => {
+        const maxWidth = 1600;
+        let width = img.width;
+        let height = img.height;
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, width, height);
+          const webpDataUrl = canvas.toDataURL("image/webp", 0.82);
+          if (webpDataUrl.startsWith("data:image/webp")) {
+            resolve(webpDataUrl);
+          } else {
+            resolve(canvas.toDataURL("image/jpeg", 0.84));
+          }
+        } else {
+          resolve(e.target?.result as string);
+        }
+      };
+      img.src = e.target?.result as string;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 export default function AdminBannerEditor({
   banner,
   onBannerSaved,
@@ -46,6 +84,38 @@ export default function AdminBannerEditor({
   const [form, setForm] = useState<AdminBannerConfig>({ ...banner });
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [previewMode, setPreviewMode] = useState<"desktop" | "mobile">("desktop");
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setForm({ ...banner });
+  }, [banner]);
+
+  const handleBannerFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setUploadingImage(true);
+    setUploadError(null);
+    try {
+      const webpDataUrl = await processBannerImageFile(file);
+      const uploadedUrl = await uploadImageToSupabaseStorage(
+        webpDataUrl,
+        form.id || DEFAULT_BANNER_UUID,
+        "banner"
+      );
+      setForm((prev) => ({ ...prev, imageUrl: uploadedUrl }));
+    } catch (err) {
+      setUploadError(
+        err instanceof Error
+          ? err.message
+          : "Não foi possível enviar a imagem do banner."
+      );
+    } finally {
+      setUploadingImage(false);
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -176,6 +246,10 @@ export default function AdminBannerEditor({
                 alt={form.headline}
                 fill
                 priority
+                unoptimized={
+                  form.imageUrl?.startsWith("data:") ||
+                  form.imageUrl?.startsWith("blob:")
+                }
                 sizes="(min-width: 1280px) 1280px, 100vw"
                 className="object-cover object-center"
               />
@@ -289,10 +363,27 @@ export default function AdminBannerEditor({
             </div>
 
             {/* Imagem */}
-            <div>
-              <label className="label" htmlFor="banner-img-url">
-                Caminho da imagem
-              </label>
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="label !mb-0" htmlFor="banner-img-url">
+                  Imagem do banner
+                </label>
+                <label className="inline-flex items-center gap-1.5 rounded-full border border-stone bg-sand/50 hover:bg-sand px-3 py-1.5 text-[11px] font-semibold text-ink transition cursor-pointer">
+                  <PlusIcon size={12} />
+                  <span>
+                    {uploadingImage
+                      ? "Enviando imagem..."
+                      : "Enviar imagem do computador"}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={uploadingImage}
+                    onChange={handleBannerFileUpload}
+                    className="hidden"
+                  />
+                </label>
+              </div>
               <input
                 id="banner-img-url"
                 type="text"
@@ -302,6 +393,16 @@ export default function AdminBannerEditor({
                 className="input text-xs font-mono"
                 required
               />
+              {uploadError && (
+                <p className="text-xs font-medium text-danger">{uploadError}</p>
+              )}
+              {isDirectImage && (
+                <p className="text-[11px] leading-relaxed text-taupe bg-sand/40 border border-stone/50 rounded-xl px-3 py-2">
+                  Esta arte pronta já possui o texto desenhado na imagem. Os
+                  campos de título e subtítulo abaixo aparecem sobre a imagem ao
+                  escolher um banner editorial ou enviar uma foto própria.
+                </p>
+              )}
             </div>
 
             {/* Título */}

@@ -483,16 +483,14 @@ export function saveBannerConfig(config: Partial<AdminBannerConfig>): AdminBanne
 
 // ORDERS
 export function getStoredOrders(): AdminOrder[] {
-  if (!isBrowser()) return DEFAULT_ORDERS;
+  if (!isBrowser()) return [];
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.ORDERS);
-    if (!raw) {
-      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(DEFAULT_ORDERS));
-      return DEFAULT_ORDERS;
-    }
-    return JSON.parse(raw);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
-    return DEFAULT_ORDERS;
+    return [];
   }
 }
 
@@ -513,7 +511,7 @@ export async function syncOrdersFromSupabase(): Promise<AdminOrder[]> {
 }
 
 export function createAdminOrder(order: AdminOrder): AdminOrder[] {
-  if (!isBrowser()) return DEFAULT_ORDERS;
+  if (!isBrowser()) return [];
   const current = getStoredOrders();
   const existingIdx = current.findIndex((o) => o.id === order.id);
   const updated =
@@ -536,7 +534,7 @@ export function updateOrderStatus(
   status: OrderStatus,
   trackingCode?: string
 ): AdminOrder[] {
-  if (!isBrowser()) return DEFAULT_ORDERS;
+  if (!isBrowser()) return [];
   const current = getStoredOrders();
   const hasTrackingArg = trackingCode !== undefined;
   const cleanedTracking = hasTrackingArg ? trackingCode.trim().toUpperCase() : undefined;
@@ -567,7 +565,7 @@ export function updateOrderStatus(
 }
 
 export function updateOrderTracking(orderId: string, trackingCode: string): AdminOrder[] {
-  if (!isBrowser()) return DEFAULT_ORDERS;
+  if (!isBrowser()) return [];
   const current = getStoredOrders();
   let newStatus: OrderStatus | undefined;
   const updated = current.map((order) => {

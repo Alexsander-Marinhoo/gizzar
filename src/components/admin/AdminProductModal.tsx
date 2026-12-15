@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { AdminProduct, saveProduct } from "@/lib/admin-store";
+import { categories } from "@/data/products";
 import { ensureUuid, uploadImageToSupabaseStorage } from "@/lib/supabase";
 import { installmentLabel } from "@/lib/format";
 import {
@@ -380,9 +381,11 @@ export default function AdminProductModal({
               onChange={(e) => setCategory(e.target.value)}
               className="bg-transparent text-taupe hover:text-ink font-medium border-b border-dashed border-stone outline-none cursor-pointer"
             >
-              <option value="bolsas">Bolsas</option>
-              <option value="acessorios">Acessórios</option>
-              <option value="clutches">Clutches</option>
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.name}
+                </option>
+              ))}
             </select>
             <span>/</span>
             <span className="text-ink font-semibold truncate max-w-[240px]">

@@ -89,35 +89,43 @@ export default function AdminOverviewCards({
           </div>
 
           <div className="mt-5 divide-y divide-stone/30 space-y-3">
-            {recentOrders.map((order) => (
-              <div
-                key={order.id}
-                onClick={() => setActiveTab("orders")}
-                className="pt-3 first:pt-0 group cursor-pointer hover:bg-sand/30 -mx-2 px-2.5 py-2.5 rounded-xl transition"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-ink truncate group-hover:text-gold-dark transition">
-                      {order.customer.name}
-                    </p>
-                    <p className="text-xs text-taupe truncate mt-0.5 flex items-center gap-1">
-                      <MapPinIcon size={12} className="text-taupe/80 shrink-0" />
-                      {order.shippingAddress.city} - {order.shippingAddress.state}
-                    </p>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    {getStatusBadge(order.status)}
-                    <p className="text-sm font-bold text-ink mt-1">
-                      {formatPrice(order.total)}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-2 text-xs text-taupe truncate bg-sand/40 px-2.5 py-1 rounded-lg">
-                  {order.items.map((i) => `${i.quantity}x ${i.name}`).join(", ")}
-                </div>
+            {recentOrders.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-stone/70 bg-sand/20 p-6 text-center">
+                <p className="text-xs font-medium text-taupe">
+                  Nenhum pedido registrado ainda.
+                </p>
               </div>
-            ))}
+            ) : (
+              recentOrders.map((order) => (
+                <div
+                  key={order.id}
+                  onClick={() => setActiveTab("orders")}
+                  className="pt-3 first:pt-0 group cursor-pointer hover:bg-sand/30 -mx-2 px-2.5 py-2.5 rounded-xl transition"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-ink truncate group-hover:text-gold-dark transition">
+                        {order.customer.name}
+                      </p>
+                      <p className="text-xs text-taupe truncate mt-0.5 flex items-center gap-1">
+                        <MapPinIcon size={12} className="text-taupe/80 shrink-0" />
+                        {order.shippingAddress.city} - {order.shippingAddress.state}
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      {getStatusBadge(order.status)}
+                      <p className="text-sm font-bold text-ink mt-1">
+                        {formatPrice(order.total)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-2 text-xs text-taupe truncate bg-sand/40 px-2.5 py-1 rounded-lg">
+                    {order.items.map((i) => `${i.quantity}x ${i.name}`).join(", ")}
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
 
@@ -155,38 +163,46 @@ export default function AdminOverviewCards({
           </div>
 
           <div className="mt-5 divide-y divide-stone/30 space-y-3">
-            {recentProducts.map((product) => (
-              <div
-                key={product.id}
-                onClick={() => setActiveTab("products")}
-                className="pt-3 first:pt-0 group cursor-pointer hover:bg-sand/30 -mx-2 px-2.5 py-2.5 rounded-xl transition flex items-center gap-3.5"
-              >
-                <div className="relative h-12 w-12 rounded-xl overflow-hidden bg-sand border border-stone/60 shrink-0">
-                  <Image
-                    src={product.images[0] || "/brand/hero.jpg"}
-                    alt={product.name}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-ink truncate group-hover:text-gold-dark transition">
-                    {product.name}
-                  </p>
-                  <p className="text-xs text-taupe capitalize">
-                    {product.category}
-                  </p>
-                </div>
-                <div className="shrink-0 text-right">
-                  <p className="text-sm font-bold text-ink">
-                    {formatPrice(product.price)}
-                  </p>
-                  <span className="inline-block mt-0.5 rounded-full bg-sand px-2 py-0.5 text-xs text-taupe font-medium">
-                    {product.stock} em estoque
-                  </span>
-                </div>
+            {recentProducts.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-stone/70 bg-sand/20 p-6 text-center">
+                <p className="text-xs font-medium text-taupe">
+                  Nenhuma bolsa cadastrada ainda.
+                </p>
               </div>
-            ))}
+            ) : (
+              recentProducts.map((product) => (
+                <div
+                  key={product.id}
+                  onClick={() => setActiveTab("products")}
+                  className="pt-3 first:pt-0 group cursor-pointer hover:bg-sand/30 -mx-2 px-2.5 py-2.5 rounded-xl transition flex items-center gap-3.5"
+                >
+                  <div className="relative h-12 w-12 rounded-xl overflow-hidden bg-sand border border-stone/60 shrink-0">
+                    <Image
+                      src={product.images[0] || "/brand/hero.jpg"}
+                      alt={product.name}
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-ink truncate group-hover:text-gold-dark transition">
+                      {product.name}
+                    </p>
+                    <p className="text-xs text-taupe capitalize">
+                      {product.category}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="text-sm font-bold text-ink">
+                      {formatPrice(product.price)}
+                    </p>
+                    <span className="inline-block mt-0.5 rounded-full bg-sand px-2 py-0.5 text-xs text-taupe font-medium">
+                      {product.stock} em estoque
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
 
