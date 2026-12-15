@@ -98,7 +98,7 @@ export default function AdminProductModal({
 
   // Campos limpos para cadastro fácil de pessoas leigas (sem dados fake pré-preenchidos)
   const [name, setName] = useState(product?.name || "");
-  const [slug, setSlug] = useState(product?.slug || "");
+  const [slug] = useState(product?.slug || "");
   const [price, setPrice] = useState<number | "">(product?.price ?? "");
   const [compareAtPrice, setCompareAtPrice] = useState<number | "">(
     product?.compareAtPrice ?? ""
@@ -948,7 +948,7 @@ export default function AdminProductModal({
                   <div className="rounded-2xl border border-dashed border-stone bg-white/80 p-4 text-center">
                     <p className="text-xs font-semibold text-ink">Nenhuma especificação adicionada ainda</p>
                     <p className="text-[11px] text-ink/70 mt-1 max-w-sm mx-auto">
-                      Clique no botão <strong>"+ Adicionar item"</strong> acima para colocar medidas, tipo de material, alça, forro, etc.
+                      Clique no botão <strong>&ldquo;+ Adicionar item&rdquo;</strong> acima para colocar medidas, tipo de material, alça, forro, etc.
                     </p>
                   </div>
                 ) : (

@@ -3,19 +3,32 @@
 import { useEffect, useMemo, useState } from "react";
 import ProductCard from "./ProductCard";
 import type { Category, Product } from "@/data/products";
+import { CloseIcon } from "@/components/ui/Icons";
 import { getStoredProducts, syncProductsFromSupabase } from "@/lib/admin-store";
 
 type Sort = "featured" | "price-asc" | "price-desc" | "new";
 
+function normalizeText(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
 export default function CatalogView({
   products: initialProducts,
   categories,
+  initialCategory = "all",
+  initialSearch = "",
 }: {
   products: Product[];
   categories: Category[];
+  initialCategory?: string;
+  initialSearch?: string;
 }) {
   const [products, setProducts] = useState<Product[]>(initialProducts);
-  const [category, setCategory] = useState<string>("all");
+  const [category, setCategory] = useState<string>(initialCategory);
+  const [searchQuery, setSearchQuery] = useState<string>(initialSearch);
   const [sort, setSort] = useState<Sort>("featured");
 
   useEffect(() => {
@@ -40,13 +53,18 @@ export default function CatalogView({
       window.removeEventListener("gizzar_products_updated", handleUpdate);
       window.removeEventListener("storage", handleUpdate);
     };
-  }, []);
+  }, [initialProducts]);
 
   const list = useMemo(() => {
-    const filtered =
-      category === "all"
-        ? products
-        : products.filter((p) => p.category === category);
+    const query = normalizeText(searchQuery.trim());
+    const filtered = products.filter((p) => {
+      if (category !== "all" && p.category !== category) return false;
+      if (!query) return true;
+      const haystack = normalizeText(
+        `${p.name} ${p.shortDescription} ${p.category}`
+      );
+      return haystack.includes(query);
+    });
     const sorted = [...filtered];
     if (sort === "price-asc") sorted.sort((a, b) => a.price - b.price);
     if (sort === "price-desc") sorted.sort((a, b) => b.price - a.price);
@@ -54,11 +72,11 @@ export default function CatalogView({
     if (sort === "featured")
       sorted.sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
     return sorted;
-  }, [products, category, sort]);
+  }, [products, category, searchQuery, sort]);
 
   return (
     <div>
-      <div className="sticky top-[68px] z-20 -mx-5 mb-8 flex items-center justify-between gap-4 border-b border-stone/60 bg-ivory/90 px-5 py-3 backdrop-blur-xl sm:top-20 sm:mx-0 sm:rounded-full sm:border sm:px-3">
+      <div className="sticky top-[68px] z-20 -mx-5 mb-8 flex flex-col gap-3 border-b border-stone/60 bg-ivory/90 px-5 py-3 backdrop-blur-xl sm:top-20 sm:mx-0 sm:rounded-3xl sm:border sm:px-4 md:flex-row md:items-center md:justify-between">
         <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
           {[{ id: "all", name: "Todas" }, ...categories].map((c) => (
             <button
@@ -75,7 +93,28 @@ export default function CatalogView({
             </button>
           ))}
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap">
+          <div className="relative flex-1 sm:w-52 sm:flex-initial">
+            <input
+              id="catalog-search"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Buscar bolsa..."
+              aria-label="Buscar bolsa no catálogo"
+              className="w-full rounded-full border border-stone bg-white py-2 pl-4 pr-8 text-xs font-medium text-ink placeholder:text-taupe/70 outline-none focus:border-gold"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Limpar busca"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-taupe hover:text-ink cursor-pointer"
+              >
+                <CloseIcon size={13} />
+              </button>
+            )}
+          </div>
           <span className="hidden text-xs text-taupe sm:inline">
             {list.length} {list.length === 1 ? "produto" : "produtos"}
           </span>
@@ -97,15 +136,18 @@ export default function CatalogView({
       {list.length === 0 ? (
         <div className="rounded-3xl border border-stone/60 bg-white/70 p-12 text-center">
           <p className="font-display text-2xl text-ink">
-            Nenhuma peça nesta categoria no momento
+            Nenhuma peça encontrada no momento
           </p>
           <p className="mt-2 text-sm text-taupe">
-            Experimente selecionar outra categoria acima para ver mais modelos.
+            Experimente limpar a busca ou selecionar outra categoria acima para ver mais modelos.
           </p>
           <button
             type="button"
-            onClick={() => setCategory("all")}
-            className="btn-outline mt-6 text-xs"
+            onClick={() => {
+              setCategory("all");
+              setSearchQuery("");
+            }}
+            className="btn-outline mt-6 text-xs cursor-pointer"
           >
             Ver todas as peças
           </button>

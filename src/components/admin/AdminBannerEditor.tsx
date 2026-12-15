@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -82,14 +82,15 @@ export default function AdminBannerEditor({
   onBannerSaved,
 }: AdminBannerEditorProps) {
   const [form, setForm] = useState<AdminBannerConfig>({ ...banner });
+  const [prevBanner, setPrevBanner] = useState<AdminBannerConfig>(banner);
+  if (banner !== prevBanner) {
+    setPrevBanner(banner);
+    setForm({ ...banner });
+  }
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [previewMode, setPreviewMode] = useState<"desktop" | "mobile">("desktop");
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
-
-  useEffect(() => {
-    setForm({ ...banner });
-  }, [banner]);
 
   const handleBannerFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

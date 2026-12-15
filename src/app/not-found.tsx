@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRightIcon, BagIcon, WhatsAppIcon } from "@/components/ui/Icons";
-import { siteConfig, whatsappLink } from "@/config/site";
+import { whatsappLink } from "@/config/site";
 
 export default function NotFound() {
   return (

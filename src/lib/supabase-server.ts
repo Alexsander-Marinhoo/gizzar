@@ -200,11 +200,16 @@ export async function serverLookupCustomerOrders(
   if (!cleanEmail || cleanCpf.length !== 11) return [];
 
   const headers = await serverHeaders();
-  const res = await fetch(`${REST_URL}/orders?select=*&order=date.desc&limit=100`, {
-    method: "GET",
-    headers,
-    cache: "no-store",
-  });
+  const res = await fetch(
+    `${REST_URL}/orders?customer->>email=ilike.${encodeURIComponent(
+      cleanEmail
+    )}&select=*&order=date.desc&limit=100`,
+    {
+      method: "GET",
+      headers,
+      cache: "no-store",
+    }
+  );
 
   if (!res.ok) {
     throw new Error("Não foi possível consultar os pedidos no momento.");
@@ -220,7 +225,10 @@ export async function serverLookupCustomerOrders(
     });
 }
 
-async function deductItemsStock(items: AdminOrder["items"]): Promise<void> {
+async function adjustItemsStock(
+  items: AdminOrder["items"],
+  direction: "deduct" | "restore"
+): Promise<void> {
   const headers = await serverHeaders();
 
   for (const item of items) {
@@ -237,7 +245,12 @@ async function deductItemsStock(items: AdminOrder["items"]): Promise<void> {
       const prodRows = (await prodRes.json()) as Array<{ id: string; stock: number }>;
       if (!prodRows[0]) continue;
 
-      const nextStock = Math.max(0, Number(prodRows[0].stock ?? 0) - item.quantity);
+      const currentStock = Number(prodRows[0].stock ?? 0);
+      const nextStock =
+        direction === "deduct"
+          ? Math.max(0, currentStock - item.quantity)
+          : currentStock + item.quantity;
+
       await fetch(`${REST_URL}/products?id=eq.${encodeURIComponent(item.id)}`, {
         method: "PATCH",
         headers,
@@ -248,9 +261,21 @@ async function deductItemsStock(items: AdminOrder["items"]): Promise<void> {
         cache: "no-store",
       });
     } catch (err) {
-      console.error("[SupabaseServer] Erro ao baixar estoque do item:", item.id, err);
+      console.error(
+        `[SupabaseServer] Erro ao ${direction === "deduct" ? "baixar" : "estornar"} estoque do item:`,
+        item.id,
+        err
+      );
     }
   }
+}
+
+async function deductItemsStock(items: AdminOrder["items"]): Promise<void> {
+  return adjustItemsStock(items, "deduct");
+}
+
+async function restoreItemsStock(items: AdminOrder["items"]): Promise<void> {
+  return adjustItemsStock(items, "restore");
 }
 
 /**
@@ -300,5 +325,73 @@ export async function serverApproveOrderAndDeductStock(
   }
 
   // Caso já tenha sido aprovado anteriormente, apenas retorna o pedido atualizado
+  return serverGetOrderById(orderId);
+}
+
+/**
+ * Cancela o pedido quando estornado/cancelado no Mercado Pago e estorna
+ * atomicamente o estoque se já tiver sido descontado (`stock_deducted=eq.true`).
+ */
+export async function serverCancelOrderAndRestoreStock(
+  orderId: string,
+  mpStatus?: string
+): Promise<ServerOrderDetails | null> {
+  const headers = await serverHeaders({
+    Prefer: "return=representation",
+  });
+
+  const existing = await serverGetOrderById(orderId);
+  const nextDetails = {
+    ...(existing?.paymentDetails ?? {}),
+    ...(mpStatus ? { mpStatus } : {}),
+  };
+
+  // 1. Tentativa atômica para pedidos que já tiveram baixa de estoque
+  const restoreRes = await fetch(
+    `${REST_URL}/orders?id=eq.${encodeURIComponent(orderId)}&stock_deducted=eq.true`,
+    {
+      method: "PATCH",
+      headers,
+      body: JSON.stringify({
+        status: "cancelled",
+        payment_details: nextDetails,
+        stock_deducted: false,
+        updated_at: new Date().toISOString(),
+      }),
+      cache: "no-store",
+    }
+  );
+
+  if (restoreRes.ok) {
+    const updatedRows = (await restoreRes.json()) as DbOrderServerRow[];
+    if (updatedRows.length > 0) {
+      const cancelledOrder = mapRow(updatedRows[0]);
+      await restoreItemsStock(cancelledOrder.items);
+      return cancelledOrder;
+    }
+  }
+
+  // 2. Caso o estoque ainda não tenha sido baixado (ex.: cancelado enquanto pending)
+  const cancelRes = await fetch(
+    `${REST_URL}/orders?id=eq.${encodeURIComponent(orderId)}&status=neq.cancelled`,
+    {
+      method: "PATCH",
+      headers,
+      body: JSON.stringify({
+        status: "cancelled",
+        payment_details: nextDetails,
+        updated_at: new Date().toISOString(),
+      }),
+      cache: "no-store",
+    }
+  );
+
+  if (cancelRes.ok) {
+    const updatedRows = (await cancelRes.json()) as DbOrderServerRow[];
+    if (updatedRows.length > 0) {
+      return mapRow(updatedRows[0]);
+    }
+  }
+
   return serverGetOrderById(orderId);
 }

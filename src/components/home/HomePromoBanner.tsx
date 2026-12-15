@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   AdminBannerConfig,
   DEFAULT_BANNER_CONFIG,
@@ -10,16 +10,21 @@ import {
   syncBannerFromSupabase,
 } from "@/lib/admin-store";
 
+const emptySubscribe = () => () => {};
+
 export default function HomePromoBanner({
   initialBanner = DEFAULT_BANNER_CONFIG,
 }: {
   initialBanner?: AdminBannerConfig;
 }) {
   const [banner, setBanner] = useState<AdminBannerConfig>(initialBanner);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   useEffect(() => {
-    setMounted(true);
     void syncBannerFromSupabase().then((remote) => {
       if (remote) setBanner(remote);
     });

@@ -26,7 +26,7 @@ export default function PrivacyPolicyPage() {
           Política de Privacidade
         </h1>
         <p className="mt-3 text-sm text-taupe">
-          Última atualização: Outubro de 2026 · Em conformidade com a Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018).
+          Última atualização: Dezembro de 2026 · Em conformidade com a Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018).
         </p>
       </header>
 

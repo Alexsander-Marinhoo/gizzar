@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
 interface ProductZoomModalProps {
@@ -12,6 +12,8 @@ interface ProductZoomModalProps {
   productName: string;
 }
 
+const emptySubscribe = () => () => {};
+
 export default function ProductZoomModal({
   isOpen,
   onClose,
@@ -19,11 +21,27 @@ export default function ProductZoomModal({
   initialIndex,
   productName,
 }: ProductZoomModalProps) {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [scale, setScale] = useState(1);
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
+  const [prevOpen, setPrevOpen] = useState(isOpen);
+  const [prevInitialIndex, setPrevInitialIndex] = useState(initialIndex);
+
+  if (isOpen !== prevOpen || initialIndex !== prevInitialIndex) {
+    setPrevOpen(isOpen);
+    setPrevInitialIndex(initialIndex);
+    if (isOpen) {
+      setCurrentIndex(initialIndex);
+      setScale(1);
+      setPosition({ x: 0, y: 0 });
+    }
+  }
 
   // Refs para tracking de gestos (mouse e touch)
   const dragStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -31,49 +49,6 @@ export default function ProductZoomModal({
   const initialPinchScaleRef = useRef<number>(1);
   const lastTapRef = useRef<number>(0);
   const containerRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Sincronizar índice inicial quando o modal abre
-  useEffect(() => {
-    if (isOpen) {
-      setCurrentIndex(initialIndex);
-      setScale(1);
-      setPosition({ x: 0, y: 0 });
-    }
-  }, [isOpen, initialIndex]);
-
-  // Travar scroll do body quando modal estiver aberto
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        onClose();
-      } else if (e.key === "ArrowLeft") {
-        handlePrev();
-      } else if (e.key === "ArrowRight") {
-        handleNext();
-      } else if (e.key === "+" || e.key === "=") {
-        zoomIn();
-      } else if (e.key === "-") {
-        zoomOut();
-      } else if (e.key === "0") {
-        resetZoom();
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen, onClose, currentIndex, scale]);
 
   const resetZoom = useCallback(() => {
     setScale(1);
@@ -105,6 +80,36 @@ export default function ProductZoomModal({
     resetZoom();
     setCurrentIndex((prev) => (prev + 1) % images.length);
   }, [images.length, resetZoom]);
+
+  // Travar scroll do body quando modal estiver aberto
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        onClose();
+      } else if (e.key === "ArrowLeft") {
+        handlePrev();
+      } else if (e.key === "ArrowRight") {
+        handleNext();
+      } else if (e.key === "+" || e.key === "=") {
+        zoomIn();
+      } else if (e.key === "-") {
+        zoomOut();
+      } else if (e.key === "0") {
+        resetZoom();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, onClose, handlePrev, handleNext, zoomIn, zoomOut, resetZoom]);
 
   // DUPLO CLIQUE / DUPLO TOQUE: alterna entre 1x e 2.5x
   const handleDoubleTap = useCallback(

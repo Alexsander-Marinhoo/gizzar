@@ -45,7 +45,7 @@ function SuccessContent() {
     searchParams.get("status") ||
     searchParams.get("collection_status") ||
     searchParams.get("mp_state") ||
-    "approved";
+    "";
   const isDemo = searchParams.get("demo") === "1";
 
   const { clear } = useCart();
@@ -58,7 +58,6 @@ function SuccessContent() {
 
   useEffect(() => {
     if (!orderId && !paymentId) {
-      setConfirming(false);
       return;
     }
 
@@ -89,10 +88,13 @@ function SuccessContent() {
   }, [orderId, paymentId]);
 
   const displayCode = summary?.orderCode || initialOrderCode;
-  const isPaid =
-    isDemo ||
-    summary?.status === "paid" ||
-    mpStateParam === "approved";
+  const isPaid = isDemo
+    ? true
+    : summary
+    ? summary.status === "paid" ||
+      summary.status === "shipped" ||
+      summary.status === "delivered"
+    : mpStateParam === "approved";
 
   const whatsappMessage = summary
     ? [

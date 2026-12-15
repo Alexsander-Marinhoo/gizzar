@@ -1,7 +1,7 @@
 "use client";
 
 import { AdminTab } from "./AdminNavbar";
-import { PlusIcon, BagIcon } from "@/components/ui/Icons";
+import { PlusIcon } from "@/components/ui/Icons";
 import { BannerIcon, OrdersIcon, ExternalLinkIcon } from "./AdminIcons";
 import Link from "next/link";
 

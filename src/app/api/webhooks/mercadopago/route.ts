@@ -9,8 +9,12 @@
  * ============================================================
  */
 
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { getMercadoPagoPayment } from "@/lib/mercadopago";
-import { serverApproveOrderAndDeductStock } from "@/lib/supabase-server";
+import {
+  serverApproveOrderAndDeductStock,
+  serverCancelOrderAndRestoreStock,
+} from "@/lib/supabase-server";
 
 function extractPaymentId(
   request: Request,
@@ -37,6 +41,41 @@ function extractPaymentId(
   return null;
 }
 
+function verifyMercadoPagoSignature(
+  request: Request,
+  paymentId: string
+): boolean {
+  const secret = process.env.MERCADOPAGO_WEBHOOK_SECRET?.trim();
+  if (!secret) return true;
+
+  const signatureHeader = request.headers.get("x-signature");
+  const requestId = request.headers.get("x-request-id");
+  if (!signatureHeader || !requestId) return false;
+
+  let ts = "";
+  let v1 = "";
+  for (const part of signatureHeader.split(",")) {
+    const [rawKey, ...rest] = part.trim().split("=");
+    const key = rawKey?.trim();
+    const val = rest.join("=").trim();
+    if (key === "ts") ts = val;
+    if (key === "v1") v1 = val;
+  }
+
+  if (!ts || !v1) return false;
+
+  const url = new URL(request.url);
+  const dataId = url.searchParams.get("data.id") || paymentId;
+  const manifest = `id:${dataId.toLowerCase()};request-id:${requestId};ts:${ts};`;
+  const expected = createHmac("sha256", secret).update(manifest).digest("hex");
+
+  const expectedBuf = Buffer.from(expected, "utf8");
+  const actualBuf = Buffer.from(v1.toLowerCase(), "utf8");
+  if (expectedBuf.length !== actualBuf.length) return false;
+
+  return timingSafeEqual(expectedBuf, actualBuf);
+}
+
 export async function POST(request: Request) {
   try {
     const body = (await request.json().catch(() => null)) as Record<
@@ -47,6 +86,11 @@ export async function POST(request: Request) {
 
     if (!paymentId) {
       return Response.json({ received: true, ignored: true });
+    }
+
+    if (!verifyMercadoPagoSignature(request, paymentId)) {
+      console.warn("[webhook:mercadopago] Assinatura x-signature inválida.");
+      return Response.json({ error: "Assinatura inválida." }, { status: 401 });
     }
 
     const payment = await getMercadoPagoPayment(paymentId);
@@ -70,6 +114,15 @@ export async function POST(request: Request) {
           mpPaymentId: payment.id,
           mpStatus: payment.status,
         }
+      );
+    } else if (
+      payment.status === "refunded" ||
+      payment.status === "charged_back" ||
+      payment.status === "cancelled"
+    ) {
+      await serverCancelOrderAndRestoreStock(
+        payment.externalReference,
+        payment.status
       );
     }
 

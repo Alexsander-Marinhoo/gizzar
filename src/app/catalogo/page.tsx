@@ -11,7 +11,27 @@ export const metadata: Metadata = {
     "Conheça todas as bolsas GIZZAR: totes, transversais, mini bags, clutches e mais. Parcele em até 6x ou pague no Pix.",
 };
 
-export default async function CatalogPage() {
+export default async function CatalogPage({
+  searchParams,
+}: PageProps<"/catalogo">) {
+  const params = await searchParams;
+  const rawCategory =
+    typeof params.categoria === "string"
+      ? params.categoria
+      : typeof params.category === "string"
+      ? params.category
+      : "all";
+  const initialCategory =
+    rawCategory === "all" || categories.some((c) => c.id === rawCategory)
+      ? rawCategory
+      : "all";
+  const initialSearch =
+    typeof params.busca === "string"
+      ? params.busca
+      : typeof params.q === "string"
+      ? params.q
+      : "";
+
   const dbProducts = await fetchSupabaseProducts();
 
   return (
@@ -29,6 +49,8 @@ export default async function CatalogPage() {
       <CatalogView
         products={dbProducts ?? defaultProducts}
         categories={categories}
+        initialCategory={initialCategory}
+        initialSearch={initialSearch}
       />
     </div>
   );

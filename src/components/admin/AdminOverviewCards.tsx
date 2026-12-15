@@ -4,7 +4,7 @@ import Image from "next/image";
 import { AdminOrder, AdminProduct, AdminBannerConfig } from "@/lib/admin-store";
 import { AdminTab } from "./AdminNavbar";
 import { formatPrice } from "@/lib/format";
-import { ArrowRightIcon, PlusIcon, BagIcon } from "@/components/ui/Icons";
+import { ArrowRightIcon, PlusIcon } from "@/components/ui/Icons";
 import { EditIcon, MapPinIcon, TruckIcon } from "./AdminIcons";
 
 interface AdminOverviewCardsProps {

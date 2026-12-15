@@ -38,7 +38,7 @@ export default function HomeCatalogSections({
       window.removeEventListener("gizzar_products_updated", handleUpdate);
       window.removeEventListener("storage", handleUpdate);
     };
-  }, []);
+  }, [initialProducts]);
 
   const newest = allBags.filter((p) => p.isNew);
   const spotlight = newest[0] ?? allBags[0];

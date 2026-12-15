@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { fetchShippingQuote } from "@/components/shipping/ShippingCalculator";
 import {
   ArrowLeftIcon,
@@ -46,17 +46,14 @@ export default function CheckoutView() {
   const [cepLoading, setCepLoading] = useState(false);
   const [cepError, setCepError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [summaryOpen, setSummaryOpen] = useState(false);
-
-  useEffect(() => {
+  const [error, setError] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
     const params = new URLSearchParams(window.location.search);
-    if (params.get("mp_error") === "cancelled") {
-      setError(
-        "O pagamento não foi concluído no Mercado Pago. Seus itens continuam salvos abaixo caso queira tentar novamente."
-      );
-    }
-  }, []);
+    return params.get("mp_error") === "cancelled"
+      ? "O pagamento não foi concluído no Mercado Pago. Seus itens continuam salvos abaixo caso queira tentar novamente."
+      : null;
+  });
+  const [summaryOpen, setSummaryOpen] = useState(false);
 
   const total = subtotal + (shipping?.price ?? 0);
   const lineItems = items.map((i) => ({

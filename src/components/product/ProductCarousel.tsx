@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useId } from "react";
+import { useState, useId, useSyncExternalStore } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
@@ -14,19 +14,21 @@ import type { Product } from "@/data/products";
 import ProductCard from "./ProductCard";
 import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/Icons";
 
+const emptySubscribe = () => () => {};
+
 export default function ProductCarousel({ products }: { products: Product[] }) {
   const rawId = useId();
   const cleanId = rawId.replace(/[^a-zA-Z0-9]/g, "");
   const paginationClass = `custom-pagination-${cleanId}`;
 
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
   const [isBeginning, setIsBeginning] = useState(true);
   const [isEnd, setIsEnd] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   if (!mounted) {
     // SSR / Prerender estático seguro para SEO

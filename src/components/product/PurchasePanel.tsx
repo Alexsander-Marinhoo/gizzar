@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { Product } from "@/data/products";
 import AddToCartButton from "./AddToCartButton";
@@ -8,9 +8,15 @@ import QuantitySelector from "./QuantitySelector";
 import ShippingCalculator from "@/components/shipping/ShippingCalculator";
 import { formatPrice, installmentLabel } from "@/lib/format";
 
+const emptySubscribe = () => () => {};
+
 export default function PurchasePanel({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(1);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   const [showStickyBar, setShowStickyBar] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const soldOut = product.stock <= 0;
@@ -20,8 +26,6 @@ export default function PurchasePanel({ product }: { product: Product }) {
   );
 
   useEffect(() => {
-    setMounted(true);
-
     function handleScroll() {
       if (!panelRef.current) return;
       const rect = panelRef.current.getBoundingClientRect();

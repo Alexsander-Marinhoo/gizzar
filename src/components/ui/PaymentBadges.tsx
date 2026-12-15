@@ -1,97 +1,44 @@
-export function PixBadge() {
+import Image from "next/image";
+
+function BadgeImage({ src, alt }: { src: string; alt: string }) {
   return (
     <span
-      title="Pix"
+      title={alt}
       className="inline-flex h-7 items-center justify-center rounded overflow-hidden shadow-xs hover:scale-105 transition-transform"
     >
-      <img
-        src="/payments/pix.svg"
-        alt="Pix"
+      <Image
+        src={src}
+        alt={alt}
+        width={44}
+        height={28}
         className="h-7 w-auto object-contain rounded"
-        loading="lazy"
       />
     </span>
   );
+}
+
+export function PixBadge() {
+  return <BadgeImage src="/payments/pix.svg" alt="Pix" />;
 }
 
 export function VisaBadge() {
-  return (
-    <span
-      title="Visa"
-      className="inline-flex h-7 items-center justify-center rounded overflow-hidden shadow-xs hover:scale-105 transition-transform"
-    >
-      <img
-        src="/payments/visa.svg"
-        alt="Visa"
-        className="h-7 w-auto object-contain rounded"
-        loading="lazy"
-      />
-    </span>
-  );
+  return <BadgeImage src="/payments/visa.svg" alt="Visa" />;
 }
 
 export function MastercardBadge() {
-  return (
-    <span
-      title="Mastercard"
-      className="inline-flex h-7 items-center justify-center rounded overflow-hidden shadow-xs hover:scale-105 transition-transform"
-    >
-      <img
-        src="/payments/mastercard.svg"
-        alt="Mastercard"
-        className="h-7 w-auto object-contain rounded"
-        loading="lazy"
-      />
-    </span>
-  );
+  return <BadgeImage src="/payments/mastercard.svg" alt="Mastercard" />;
 }
 
 export function EloBadge() {
-  return (
-    <span
-      title="Elo"
-      className="inline-flex h-7 items-center justify-center rounded overflow-hidden shadow-xs hover:scale-105 transition-transform"
-    >
-      <img
-        src="/payments/elo.svg"
-        alt="Elo"
-        className="h-7 w-auto object-contain rounded"
-        loading="lazy"
-      />
-    </span>
-  );
+  return <BadgeImage src="/payments/elo.svg" alt="Elo" />;
 }
 
 export function AmexBadge() {
-  return (
-    <span
-      title="American Express"
-      className="inline-flex h-7 items-center justify-center rounded overflow-hidden shadow-xs hover:scale-105 transition-transform"
-    >
-      <img
-        src="/payments/amex.svg"
-        alt="American Express"
-        className="h-7 w-auto object-contain rounded"
-        loading="lazy"
-      />
-    </span>
-  );
+  return <BadgeImage src="/payments/amex.svg" alt="American Express" />;
 }
 
 export function HipercardBadge() {
-  return (
-    <span
-      title="Hipercard"
-      className="inline-flex h-7 items-center justify-center rounded overflow-hidden shadow-xs hover:scale-105 transition-transform"
-    >
-      <img
-        src="/payments/hipercard.svg"
-        alt="Hipercard"
-        className="h-7 w-auto object-contain rounded"
-        loading="lazy"
-      />
-    </span>
-  );
+  return <BadgeImage src="/payments/hipercard.svg" alt="Hipercard" />;
 }
 
 export function PaymentBadgesGroup({ className = "" }: { className?: string }) {
